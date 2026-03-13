@@ -25,6 +25,7 @@ import { AllConfigType } from './config/config.type';
 import { SessionModule } from './session/session.module';
 import { MailerModule } from './mailer/mailer.module';
 import { PostsModule } from './posts/posts.module';
+import { MediaModule } from './media/media.module';
 
 const infrastructureDatabaseModule = TypeOrmModule.forRootAsync({
   useClass: TypeOrmConfigService,
@@ -76,6 +77,7 @@ const infrastructureDatabaseModule = TypeOrmModule.forRootAsync({
     UsersModule,
     PostsModule,
     FilesModule,
+    MediaModule,
     AuthModule,
     AuthFacebookModule,
     AuthGoogleModule,
