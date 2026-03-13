@@ -1,9 +1,5 @@
-import {
-  HttpStatus,
-  Injectable,
-  NotFoundException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { basename } from 'path';
 import { ConfigService } from '@nestjs/config';
 import { MediaRepository } from './infrastructure/persistence/media.repository';
 import { Media, MediaType } from './domain/media';
@@ -77,11 +73,11 @@ export class MediaService {
       // For S3: use the public object URL; for presigned: store key, sign on read
       url = s3File.location ?? s3File.key;
     } else {
-      // Local driver: file.path is relative (e.g. "files/uuid.jpg")
+      // Use basename so path is correct regardless of UPLOAD_DIR (/tmp/files or ./files)
       const apiPrefix = this.configService.get('app.apiPrefix', {
         infer: true,
       });
-      filePath = `/${apiPrefix}/v1/${file.path.replace(/\\/g, '/')}`;
+      filePath = `/${apiPrefix}/v1/files/${basename(file.path)}`;
       url = this.buildUrl(filePath);
     }
 

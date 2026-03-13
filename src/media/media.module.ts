@@ -3,7 +3,6 @@ import {
   Module,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { mkdirSync } from 'fs';
 import { MulterModule } from '@nestjs/platform-express';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { diskStorage } from 'multer';
@@ -15,6 +14,7 @@ import { MediaService } from './media.service';
 import { RelationalMediaPersistenceModule } from './infrastructure/persistence/relational/relational-persistence.module';
 import { AllConfigType } from '../config/config.type';
 import { FileDriver } from '../files/config/file-config.type';
+import { UPLOAD_DIR, ensureUploadDir } from '../utils/upload-dir';
 
 const ALLOWED_MIME_TYPES =
   /\.(jpg|jpeg|png|gif|webp|svg|mp4|mov|avi|webm|mp3|wav|ogg|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv)$/i;
@@ -85,12 +85,20 @@ const ALLOWED_MIME_TYPES =
         }
 
         // Local storage – ensure directory exists
-        mkdirSync('./files', { recursive: true });
+        ensureUploadDir();
         return {
           fileFilter,
           limits,
           storage: diskStorage({
-            destination: './files',
+            // Function form prevents multer calling mkdirSync at init time.
+            destination: (
+              _request: Express.Request,
+              _file: Express.Multer.File,
+              callback: (error: Error | null, dest: string) => void,
+            ) => {
+              ensureUploadDir();
+              callback(null, UPLOAD_DIR);
+            },
             filename: (
               _request: Express.Request,
               file: Express.Multer.File,

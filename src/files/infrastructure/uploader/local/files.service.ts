@@ -3,6 +3,7 @@ import {
   Injectable,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { basename } from 'path';
 import { ConfigService } from '@nestjs/config';
 
 import { FileRepository } from '../../persistence/file.repository';
@@ -28,9 +29,11 @@ export class FilesLocalService {
 
     return {
       file: await this.fileRepository.create({
+        // Use basename so the path is always just the filename,
+        // regardless of whether UPLOAD_DIR is relative or absolute (/tmp/files).
         path: `/${this.configService.get('app.apiPrefix', {
           infer: true,
-        })}/v1/${file.path}`,
+        })}/v1/files/${basename(file.path)}`,
       }),
     };
   }

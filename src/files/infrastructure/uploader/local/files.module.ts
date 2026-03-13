@@ -12,6 +12,7 @@ import { randomStringGenerator } from '@nestjs/common/utils/random-string-genera
 import { FilesLocalService } from './files.service';
 import { RelationalFilePersistenceModule } from '../../persistence/relational/relational-persistence.module';
 import { AllConfigType } from '../../../../config/config.type';
+import { UPLOAD_DIR, ensureUploadDir } from '../../../../utils/upload-dir';
 
 const infrastructurePersistenceModule = RelationalFilePersistenceModule;
 
@@ -39,7 +40,16 @@ const infrastructurePersistenceModule = RelationalFilePersistenceModule;
             callback(null, true);
           },
           storage: diskStorage({
-            destination: './files',
+            // Use a function (not a string) so multer does NOT call mkdirSync
+            // at module initialisation – which would crash on read-only Vercel FS.
+            destination: (
+              _req: Express.Request,
+              _file: Express.Multer.File,
+              cb: (err: Error | null, dest: string) => void,
+            ) => {
+              ensureUploadDir();
+              cb(null, UPLOAD_DIR);
+            },
             filename: (request, file, callback) => {
               callback(
                 null,

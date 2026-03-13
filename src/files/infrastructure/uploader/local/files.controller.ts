@@ -20,6 +20,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { FilesLocalService } from './files.service';
 import { FileResponseDto } from './dto/file-response.dto';
+import { UPLOAD_DIR } from '../../../../../utils/upload-dir';
 
 @ApiTags('Files')
 @Controller({
@@ -57,6 +58,6 @@ export class FilesLocalController {
   @Get(':path')
   @ApiExcludeEndpoint()
   download(@Param('path') path, @Response() response) {
-    return response.sendFile(path, { root: './files' });
+    return response.sendFile(path, { root: UPLOAD_DIR });
   }
 }
